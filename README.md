@@ -1,4 +1,4 @@
-# Trinity Gallery (Prototype)
+# Gallery (Prototype)
 
 A prototype by [Trinity Tech](https://trinity-tech.vercel.app) that explains **what a photographer's gallery website is** and shows **4 sample photographer websites**.
 

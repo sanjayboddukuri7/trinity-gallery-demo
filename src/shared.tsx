@@ -6,7 +6,7 @@ import type { Model } from './models';
 export const TRINITY_URL = 'https://trinity-tech.vercel.app';
 export const START_PROJECT_URL = `${TRINITY_URL}/project?category=${encodeURIComponent('Photography Gallery')}`;
 export const trinityWhatsapp = (about: string) =>
-  `https://wa.me/917075452718?text=${encodeURIComponent(`Hi Trinity Tech, I saw ${about} in Trinity Gallery (Prototype) and would like a gallery website for my photography.`)}`;
+  `https://wa.me/917075452718?text=${encodeURIComponent(`Hi Trinity Tech, I saw ${about} in Gallery (Prototype) and would like a gallery website for my photography.`)}`;
 
 /* ---------- routing ---------- */
 

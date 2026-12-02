@@ -9,7 +9,7 @@ export function Studio({ model }: { model: Model }) {
   const index = MODELS.indexOf(model);
   const [lightbox, setLightbox] = useState<{ list: Photo[]; i: number } | null>(null);
   useEffect(() => {
-    document.title = `${model.studio} · ${model.kind} — Trinity Gallery (Prototype)`;
+    document.title = `${model.studio} · ${model.kind} — Gallery (Prototype)`;
   }, [model]);
 
   return (
@@ -388,7 +388,7 @@ function Footer({ model, next }: { model: Model; next?: Model }) {
         <div className="max-w-2xl">
           <div className="font-display text-2xl font-semibold">{model.studio}</div>
           <p className="mt-2 text-sm text-muted">
-            A sample {model.kind.toLowerCase()} website from <a href="#/" className="font-semibold text-fg underline underline-offset-2">Trinity Gallery (Prototype)</a> by{' '}
+            A sample {model.kind.toLowerCase()} website from <a href="#/" className="font-semibold text-fg underline underline-offset-2">Gallery (Prototype)</a> by{' '}
             <a href={TRINITY_URL} target="_blank" rel="noreferrer" className="font-semibold text-fg underline underline-offset-2">Trinity Tech</a>. {model.studio}, {model.photographer}, the prices and reviews are made up.
           </p>
           <p className="mt-3 text-xs text-muted leading-relaxed">

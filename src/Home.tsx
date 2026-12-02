@@ -14,7 +14,7 @@ const TRINITY_THEME: Model['theme'] = {
 export function Home() {
   useTheme(TRINITY_THEME);
   useEffect(() => {
-    document.title = 'Trinity Gallery (Prototype) — photography gallery websites by Trinity Tech';
+    document.title = 'Gallery (Prototype) — photography gallery websites by Trinity Tech';
   }, []);
   const collage = [MODELS[0].photos[0], MODELS[2].photos[0], MODELS[1].photos[1], MODELS[3].photos[1], MODELS[0].photos[5], MODELS[2].photos[6]];
 
@@ -171,7 +171,7 @@ export function Home() {
 
       <footer className="border-t border-white/10">
         <div className="wrap py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-white/50">
-          <p><b className="text-white">Trinity Gallery (Prototype)</b> is a prototype by Trinity Tech. Photos from <a href={UNSPLASH} target="_blank" rel="noreferrer" className="underline underline-offset-2">Unsplash</a>, credited on each site.</p>
+          <p><b className="text-white">Gallery (Prototype)</b> is a prototype by Trinity Tech. Photos from <a href={UNSPLASH} target="_blank" rel="noreferrer" className="underline underline-offset-2">Unsplash</a>, credited on each site.</p>
           <TrinityCredit />
         </div>
       </footer>
