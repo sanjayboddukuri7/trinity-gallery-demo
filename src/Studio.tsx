@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Camera, Check, ChevronLeft, ChevronRight, Expand, MapPin, Menu, MessageCircle, Quote, X } from 'lucide-react';
+import { ArrowUpRight, Camera, Check, ChevronLeft, ChevronRight, Menu, MessageCircle, Quote, X } from 'lucide-react';
 import { MODELS, UNSPLASH, creditUrl, photoUrl, type Model, type Photo } from './models';
+import { Gallery, Hero, darkHero } from './Designs';
 import { FadeImg, PrototypeBar, Reveal, START_PROJECT_URL, TRINITY_URL, TrinityCredit, scrollToId, trinityWhatsapp, useTheme } from './shared';
 
 export function Studio({ model }: { model: Model }) {
@@ -43,8 +44,8 @@ function Header({ model }: { model: Model }) {
   const links = [{ id: 'work', l: 'Work' }, { id: 'about', l: 'About' }, { id: 'packages', l: 'Packages' }, { id: 'contact', l: 'Contact' }];
   const go = (id: string) => { setOpen(false); scrollToId(id); };
   return (
-    <header className={`sticky top-0 z-40 transition-colors ${solid || open ? 'bg-bg border-b border-line' : 'bg-transparent'}`}>
-      <div className={`wrap h-16 flex items-center justify-between gap-4 ${solid || open ? 'text-fg' : 'text-white'}`}>
+    <header className={`sticky top-0 z-40 transition-colors duration-500 ${solid || open || !darkHero(model) ? 'bg-bg/90 backdrop-blur border-b border-line' : 'bg-transparent'}`}>
+      <div className={`wrap h-16 flex items-center justify-between gap-4 ${solid || open || !darkHero(model) ? 'text-fg' : 'text-white'}`}>
         <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center gap-2 text-left">
           <Camera className="w-5 h-5" />
           <span className="font-display text-xl sm:text-2xl font-semibold tracking-wide">{model.studio}</span>
@@ -66,95 +67,6 @@ function Header({ model }: { model: Model }) {
         </nav>
       )}
     </header>
-  );
-}
-
-/* ---------- full-screen slideshow ---------- */
-
-function Hero({ model }: { model: Model }) {
-  const slides = model.hero.slides.map(i => model.photos[i]);
-  const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (paused) return;
-    const t = setInterval(() => setI(n => (n + 1) % slides.length), 5000);
-    return () => clearInterval(t);
-  }, [paused, slides.length]);
-  const s = slides[i];
-  return (
-    <section className="relative -mt-16 h-[88vh] min-h-[520px] overflow-hidden bg-black text-white" aria-roledescription="slideshow"
-      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <AnimatePresence initial={false}>
-        <motion.img key={s.id} src={photoUrl(s.id, 2000)} alt={s.title}
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.2 }}
-          className="absolute inset-0 w-full h-full object-cover kenburns" />
-      </AnimatePresence>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/40" />
-      <div className="relative h-full wrap flex flex-col justify-end pb-14 sm:pb-20">
-        <p className="text-sm tracking-[0.25em] uppercase text-white/70 flex items-center gap-2"><MapPin className="w-4 h-4" /> {model.photographer} · {model.city}</p>
-        <h1 className="mt-3 font-display text-5xl sm:text-7xl leading-[1.02] font-semibold max-w-3xl">{model.hero.title}</h1>
-        <p className="mt-4 text-lg text-white/80 max-w-xl">{model.hero.text}</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <button onClick={() => scrollToId('work')} className="btn bg-white text-black hover:bg-white/90">View the work</button>
-          <button onClick={() => scrollToId('contact')} className="btn border border-white/40 text-white hover:bg-white/10">{model.enquiry.button}</button>
-        </div>
-        <div className="mt-10 flex items-center justify-between gap-4">
-          <div className="flex gap-2" role="tablist" aria-label="Slides">
-            {slides.map((x, n) => (
-              <button key={x.id} role="tab" aria-selected={n === i} aria-label={`Slide ${n + 1}: ${x.title}`} onClick={() => setI(n)}
-                className={`h-1.5 rounded-full transition-all ${n === i ? 'w-10 bg-white' : 'w-5 bg-white/40 hover:bg-white/70'}`} />
-            ))}
-          </div>
-          <a href={creditUrl(s.by)} target="_blank" rel="noreferrer" className="text-xs text-white/60 hover:text-white">Photo: @{s.by} / Unsplash</a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- albums + masonry grid ---------- */
-
-function Gallery({ model, onOpen }: { model: Model; onOpen: (list: Photo[], i: number) => void }) {
-  const [album, setAlbum] = useState('All');
-  const list = useMemo(() => (album === 'All' ? model.photos : model.photos.filter(p => p.album === album)), [album, model]);
-  return (
-    <section id="work" className="py-16 sm:py-24">
-      <div className="wrap">
-        <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <div>
-            <p className="text-sm tracking-[0.2em] uppercase text-muted">Portfolio</p>
-            <h2 className="mt-2 font-display text-4xl sm:text-5xl font-semibold">Selected work</h2>
-          </div>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by album">
-            {['All', ...model.albums].map(a => {
-              const n = a === 'All' ? model.photos.length : model.photos.filter(p => p.album === a).length;
-              return (
-                <button key={a} onClick={() => setAlbum(a)} aria-pressed={album === a}
-                  className={`h-10 px-4 rounded-full text-sm font-medium border transition-colors ${album === a ? 'bg-fg text-bg border-fg' : 'border-line text-fg hover:bg-card'}`}>
-                  {a} <span className="opacity-60 tabular-nums">{n}</span>
-                </button>
-              );
-            })}
-          </div>
-        </Reveal>
-        {/* CSS columns give the masonry layout; re-keying on the album replays a simple fade-in */}
-        <div key={album} className="columns-1 sm:columns-2 lg:columns-3 gap-4">
-            {list.map((p, i) => (
-              <motion.figure key={p.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: Math.min(i, 8) * 0.04 }} className="mb-4 break-inside-avoid">
-                <button onClick={() => onOpen(list, i)} className="group relative block w-full overflow-hidden rounded-2xl bg-card" aria-label={`Open photo: ${p.title}`}>
-                  <FadeImg src={photoUrl(p.id, 800)} alt={p.title} className="w-full h-auto group-hover:scale-[1.04]" />
-                  <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <span className="absolute left-4 right-4 bottom-3 flex items-end justify-between text-white opacity-0 group-hover:opacity-100 transition-opacity text-left">
-                    <span><span className="block font-medium">{p.title}</span><span className="block text-xs text-white/70">{p.album}</span></span>
-                    <Expand className="w-4 h-4 shrink-0" />
-                  </span>
-                </button>
-              </motion.figure>
-            ))}
-        </div>
-      </div>
-    </section>
   );
 }
 
