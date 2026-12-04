@@ -300,7 +300,7 @@ function Footer({ model, next }: { model: Model; next?: Model }) {
         <div className="max-w-2xl">
           <div className="font-display text-2xl font-semibold">{model.studio}</div>
           <p className="mt-2 text-sm text-muted">
-            A sample {model.kind.toLowerCase()} website from <a href="#/" className="font-semibold text-fg underline underline-offset-2">Gallery (Prototype)</a> by{' '}
+            A sample {model.kind.toLowerCase()} website from <a href="#/all" className="font-semibold text-fg underline underline-offset-2">Gallery (Prototype)</a> by{' '}
             <a href={TRINITY_URL} target="_blank" rel="noreferrer" className="font-semibold text-fg underline underline-offset-2">Trinity Tech</a>. {model.studio}, {model.photographer}, the prices and reviews are made up.
           </p>
           <p className="mt-3 text-xs text-muted leading-relaxed">
@@ -312,7 +312,7 @@ function Footer({ model, next }: { model: Model; next?: Model }) {
         </div>
         <div className="flex flex-col items-start md:items-end gap-3">
           <a href={START_PROJECT_URL} target="_blank" rel="noreferrer" className="btn-accent">Get a gallery like this <ArrowUpRight className="w-4 h-4" /></a>
-          {next ? <a href={`#/${next.slug}`} className="text-sm font-semibold hover:underline">Next: {next.kind} →</a> : <a href="#/" className="text-sm font-semibold hover:underline">All gallery models →</a>}
+          {next ? <a href={`#/${next.slug}`} className="text-sm font-semibold hover:underline">Next: {next.kind} →</a> : <a href="#/all" className="text-sm font-semibold hover:underline">All gallery models →</a>}
           <TrinityCredit dark={model.theme.dark} />
         </div>
       </div>
