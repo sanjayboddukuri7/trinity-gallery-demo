@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Camera, Check, ChevronLeft, ChevronRight, Menu, MessageCircle, Quote, X } from 'lucide-react';
+import { ArrowUpRight, Camera, Check, ChevronLeft, ChevronRight, Menu, MessageCircle, X } from 'lucide-react';
 import { MODELS, UNSPLASH, creditUrl, photoUrl, type Model, type Photo } from './models';
 import { Gallery, Hero, darkHero } from './Designs';
+import { QuoteWall } from './trinity/deep';
+import { Parallax } from './trinity/kit';
 import { FadeImg, PrototypeBar, Reveal, START_PROJECT_URL, TRINITY_URL, TrinityCredit, scrollToId, trinityWhatsapp, useTheme } from './shared';
 
 export function Studio({ model }: { model: Model }) {
@@ -149,8 +151,12 @@ function About({ model }: { model: Model }) {
     <section id="about" className="py-16 sm:py-24 border-t border-line">
       <div className="wrap grid lg:grid-cols-2 gap-12 items-center">
         <Reveal>
-          <div className="aspect-[4/5] rounded-3xl overflow-hidden bg-card">
-            <FadeImg src={photoUrl(p.id, 1000)} alt={p.title} className="w-full h-full object-cover" />
+          <div className="relative">
+            <div className="absolute -inset-3 sm:-inset-4 translate-x-4 translate-y-4 sm:translate-x-6 sm:translate-y-6 rounded-[28px] border-2 border-accent/50" aria-hidden />
+            <div className="relative aspect-[4/5] rounded-3xl overflow-hidden bg-card">
+              <Parallax speed={0.08} className="absolute inset-0"><FadeImg src={photoUrl(p.id, 1000)} alt={p.title} className="w-full h-full object-cover" /></Parallax>
+            </div>
+            <span className="absolute -bottom-5 left-6 rounded-full bg-accent text-on-accent px-4 py-2 text-sm font-semibold shadow-lg">{model.studio}</span>
           </div>
         </Reveal>
         <Reveal delay={0.1}>
@@ -159,8 +165,8 @@ function About({ model }: { model: Model }) {
           <p className="mt-5 text-lg leading-relaxed text-muted">{model.about.text}</p>
           <div className="mt-8 grid grid-cols-3 gap-3">
             {model.about.stats.map(s => (
-              <div key={s.l} className="rounded-2xl border border-line bg-card p-4">
-                <div className="font-display text-3xl font-semibold">{s.v}</div>
+              <div key={s.l} className="border-t-2 border-accent pt-3">
+                <div className="font-display text-3xl sm:text-4xl font-semibold">{s.v}</div>
                 <div className="text-xs text-muted mt-1">{s.l}</div>
               </div>
             ))}
@@ -183,15 +189,16 @@ function Packages({ model }: { model: Model }) {
         <div className="grid md:grid-cols-3 gap-5">
           {model.packages.map((p, i) => (
             <Reveal key={p.name} delay={i * 0.08} className="h-full">
-              <div className={`relative h-full rounded-3xl p-7 flex flex-col border ${p.popular ? 'border-accent bg-card shadow-[0_20px_50px_-25px_rgba(0,0,0,0.35)]' : 'border-line bg-card'}`}>
-                {p.popular && <span className="absolute -top-3 left-7 rounded-full bg-accent text-on-accent text-xs font-bold px-3 py-1">Most booked</span>}
+              <div className={`group relative h-full overflow-hidden rounded-3xl p-7 flex flex-col border transition-transform duration-500 hover:-translate-y-1.5 ${p.popular ? 'border-transparent bg-accent text-on-accent shadow-[0_30px_70px_-30px_var(--accent)] md:-translate-y-3' : 'border-line bg-card'}`}>
+                <span className={`pointer-events-none absolute -right-2 -top-6 font-display text-[120px] leading-none font-semibold ${p.popular ? 'opacity-15' : 'text-accent opacity-[0.08]'}`} aria-hidden>{i + 1}</span>
+                {p.popular && <span className="self-start mb-3 rounded-full bg-black/15 text-xs font-bold px-3 py-1">Most booked</span>}
                 <div className="font-display text-2xl font-semibold">{p.name}</div>
-                <div className="text-sm text-muted">{p.note}</div>
+                <div className={`text-sm ${p.popular ? 'opacity-80' : 'text-muted'}`}>{p.note}</div>
                 <div className="mt-5 font-display text-4xl font-semibold">{p.price}</div>
                 <ul className="mt-6 space-y-2.5 flex-1">
-                  {p.items.map(x => <li key={x} className="flex gap-2.5 text-[15px]"><Check className="w-4 h-4 mt-1 text-accent shrink-0" />{x}</li>)}
+                  {p.items.map(x => <li key={x} className="flex gap-2.5 text-[15px]"><Check className={`w-4 h-4 mt-1 shrink-0 ${p.popular ? '' : 'text-accent'}`} />{x}</li>)}
                 </ul>
-                <button onClick={() => scrollToId('contact')} className={`mt-7 ${p.popular ? 'btn-accent' : 'btn-line'}`}>{model.enquiry.button}</button>
+                <button onClick={() => scrollToId('contact')} className={`mt-7 ${p.popular ? 'btn bg-white text-black hover:opacity-90' : 'btn-line'}`}>{model.enquiry.button}</button>
               </div>
             </Reveal>
           ))}
@@ -203,17 +210,13 @@ function Packages({ model }: { model: Model }) {
 
 function Reviews({ model }: { model: Model }) {
   return (
-    <section className="py-16 border-t border-line">
-      <div className="wrap grid md:grid-cols-2 gap-5">
-        {model.reviews.map((r, i) => (
-          <Reveal key={r.name} delay={i * 0.08}>
-            <figure className="rounded-3xl border border-line bg-card p-7">
-              <Quote className="w-6 h-6 text-accent" />
-              <blockquote className="mt-3 font-display text-2xl leading-snug">{r.text}</blockquote>
-              <figcaption className="mt-4 text-sm text-muted">{r.name} · sample review</figcaption>
-            </figure>
-          </Reveal>
-        ))}
+    <section className="py-16 sm:py-24 border-t border-line">
+      <div className="wrap">
+        <Reveal className="mb-10">
+          <p className="text-sm tracking-[0.2em] uppercase text-muted">Kind words</p>
+          <h2 className="mt-2 font-display text-4xl sm:text-5xl font-semibold">From people in the photos</h2>
+        </Reveal>
+        <QuoteWall items={model.reviews.map(r => ({ ...r, role: 'Sample review' }))} />
       </div>
     </section>
   );
@@ -251,7 +254,7 @@ function Enquiry({ model }: { model: Model }) {
           </div>
         </Reveal>
         <Reveal delay={0.1}>
-          <div className="rounded-3xl border border-line bg-card p-6 sm:p-8">
+          <div className="rounded-3xl border border-line bg-card p-6 sm:p-8 shadow-[0_40px_90px_-40px_var(--accent)] ring-1 ring-accent/15">
             {sent ? (
               <div className="py-8 text-center" role="status">
                 <span className="mx-auto w-14 h-14 rounded-full bg-accent text-on-accent grid place-items-center"><Check className="w-7 h-7" /></span>
